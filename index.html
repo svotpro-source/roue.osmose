@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Roue Osmose — Osmose Studio Dijon</title>
+<meta name="claude:search" content="Jeu concours mobile d'Osmose Studio Dijon : une roue de la fortune 100 % gagnante à lancer après le scan d'un QR code en commerce de proximité. Le joueur tourne la roue, remplit un court formulaire pour recevoir son lot, puis voit une séquence de félicitations animée et un bon avec code. Style bleu marine et jaune, motion design, roue de la chance, instant gagnant.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Charte Osmose Studio : bleu marine #244365, jaune #FFD73A, blanc — Montserrat + Poppins */
+:root{--navy:#244365;--navy-d:#132438;--navy-l:#2f5a86;--y:#FFD73A;--w:#fff;--mut:rgba(255,255,255,.72);--ws:min(84vw,380px,48svh)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Poppins,system-ui,sans-serif;color:var(--w);background:radial-gradient(120% 80% at 50% 0%,#2f5a86 0%,#244365 42%,#132438 100%) fixed;overflow-x:hidden;line-height:1.45}
+h1,h2,h3,.mont{font-family:Montserrat,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--y)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="intro">
+
+<style>
+/* ---------- Décor : quadrillage, halos, cadre jaune ---------- */
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg .grid{position:absolute;inset:-40px;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:34px 34px;animation:drift 28s linear infinite;mask-image:radial-gradient(90% 70% at 50% 40%,#000 30%,transparent 100%);-webkit-mask-image:radial-gradient(90% 70% at 50% 40%,#000 30%,transparent 100%)}
+@keyframes drift{to{transform:translate3d(34px,34px,0)}}
+.bg .blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(70px);opacity:.35}
+.bg .b1{background:#3f77b0;top:-35vmax;left:-25vmax;animation:float 16s ease-in-out infinite alternate}
+.bg .b2{background:rgba(255,215,58,.5);bottom:-48vmax;right:-30vmax;opacity:.16;animation:float 20s ease-in-out infinite alternate-reverse}
+@keyframes float{to{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
+.bg .ghost{position:absolute;right:-4vw;top:8svh;font:900 46vw/0.8 Montserrat,sans-serif;color:rgba(255,255,255,.035);letter-spacing:-.04em}
+.bg .dust i{position:absolute;bottom:-20px;border-radius:50%;background:radial-gradient(circle,rgba(255,231,140,.9),rgba(255,215,58,0) 70%);animation:dust linear infinite}
+@keyframes dust{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),-115svh,0)}}
+.frame{position:fixed;inset:9px;border:1px solid rgba(255,215,58,.5);border-radius:22px;pointer-events:none;z-index:5}
+.frame i{position:absolute;width:26px;height:26px;border:3px solid var(--y)}
+.frame i:nth-child(1){top:-2px;left:-2px;border-right:0;border-bottom:0;border-top-left-radius:22px}
+.frame i:nth-child(2){top:-2px;right:-2px;border-left:0;border-bottom:0;border-top-right-radius:22px}
+.frame i:nth-child(3){bottom:-2px;left:-2px;border-right:0;border-top:0;border-bottom-left-radius:22px}
+.frame i:nth-child(4){bottom:-2px;right:-2px;border-left:0;border-top:0;border-bottom-right-radius:22px}
+</style>
+<div class="bg" aria-hidden="true"><div class="grid"></div><div class="blob b1"></div><div class="blob b2"></div><div class="dust" id="dust"></div><div class="ghost">3</div></div>
+<div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<style>
+/* ---------- Ouverture : révélation du logo ---------- */
+body.intro .stage *{animation-play-state:paused!important}
+.intro-ov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden}
+.ibg{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 45%,#2f5a86,#16293f 60%,#0b1624);transition:opacity .8s ease}
+#ipart{position:absolute;inset:0;width:100%;height:100%;transition:opacity .6s}
+.icore{position:relative;display:grid;place-items:center;width:min(78vw,340px,60svh);aspect-ratio:1}
+.iring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);transition:opacity .5s,transform .9s}
+.iring circle{fill:none;stroke:#FFD73A;stroke-width:1.1;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:302;animation:idraw 1.15s .4s cubic-bezier(.6,0,.2,1) forwards}
+.iring circle+circle{stroke:rgba(255,255,255,.4);stroke-width:.4;stroke-dasharray:277;stroke-dashoffset:-277;animation-delay:.6s;animation-duration:1.4s}
+@keyframes idraw{to{stroke-dashoffset:0}}
+.iglow{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,58,.4),rgba(255,215,58,.08) 55%,transparent 72%);opacity:0;animation:iglow 2.6s 1s ease-out forwards;transition:opacity .5s}
+@keyframes iglow{28%{opacity:1;transform:scale(1.28)}100%{opacity:.5;transform:scale(1)}}
+.iflare{position:absolute;left:50%;top:50%;width:150%;height:2px;margin:-1px 0 0 -75%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);opacity:0;animation:iflare 1s 1.05s ease-out forwards}
+@keyframes iflare{0%{opacity:0;transform:scaleX(0)}35%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.25)}}
+.ilogo{position:relative;width:62%;display:grid;place-items:center;transform-origin:50% 50%;will-change:transform}
+.ilogo .in{position:relative;display:grid;place-items:center;animation:ilogo 1.15s .95s cubic-bezier(.2,.9,.2,1) both}
+@keyframes ilogo{from{opacity:0;transform:scale(1.2);filter:blur(16px);clip-path:circle(0% at 50% 50%)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:blur(0);clip-path:circle(85% at 50% 50%)}}
+.ilogo img{display:block;max-width:100%;max-height:24svh}
+.isheen{position:absolute;inset:0;-webkit-mask:var(--lg) center/contain no-repeat;mask:var(--lg) center/contain no-repeat;background:linear-gradient(105deg,transparent 38%,rgba(255,226,110,.95) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:135% 0;animation:isheen 1.1s 2s ease-in-out forwards}
+@keyframes isheen{to{background-position:-35% 0}}
+.iwm{font:900 clamp(26px,8.6vw,38px)/1 Montserrat,sans-serif;letter-spacing:.06em;text-align:center}
+.iwm b{color:var(--y);display:block}
+.ititle{position:absolute;left:0;right:0;top:calc(50% + min(39vw,170px,30svh) + 26px);text-align:center;transition:opacity .4s}
+.ititle b{display:block;font:800 13px Montserrat,sans-serif;letter-spacing:.9em;margin-right:-.9em;color:#fff;opacity:0;animation:itrack 1.2s 1.9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes itrack{to{opacity:1;letter-spacing:.42em;margin-right:-.42em}}
+.ititle i{display:block;height:2px;width:0;margin:12px auto 10px;background:var(--y);animation:grow2 .8s 2.2s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes grow2{to{width:64px}}
+.ititle span{font-size:12.5px;color:var(--mut);opacity:0;animation:rise .7s 2.5s both}
+.intro-ov.out .ibg,.intro-ov.out #ipart,.intro-ov.out .iglow,.intro-ov.out .ititle{opacity:0}
+.intro-ov.out .iring{opacity:0;transform:rotate(-90deg) scale(1.5)}
+.intro-ov.out{pointer-events:none}
+.hlogo{height:40px;width:auto;display:block}
+</style>
+<div class="intro-ov" id="intro">
+  <div class="ibg"></div>
+  <canvas id="ipart"></canvas>
+  <div class="icore">
+    <div class="iglow"></div>
+    <svg class="iring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="44"/></svg>
+    <div class="iflare"></div>
+    <div class="ilogo" id="iLogo"><div class="in">
+      <img id="iLogoImg" alt="Osmose Studio" hidden>
+      <div class="isheen" id="iSheen" hidden></div>
+      <div class="iwm" id="iWm">OSMOSE<b>STUDIO</b></div>
+    </div></div>
+  </div>
+  <div class="ititle"><b>LA ROUE OSMOSE</b><i></i><span>100&nbsp;% gagnant · Dijon</span></div>
+</div>
+
+<style>
+/* ---------- Écran de jeu ---------- */
+.stage{position:relative;z-index:2;min-height:100svh;max-width:520px;margin:0 auto;padding:26px 26px 22px;display:flex;flex-direction:column;align-items:center}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;animation:rise .7s both}
+.brand{font:900 13px Montserrat,sans-serif;letter-spacing:.22em}
+.brand b{color:var(--y)}
+.snd{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center}
+.snd svg{width:16px;height:16px}
+.head{width:100%;margin-top:16px;padding-left:14px;border-left:3px solid var(--y);animation:rise .7s .1s both}
+.head small{display:block;font:700 15px Montserrat,sans-serif;letter-spacing:.04em}
+.head h1{font-weight:900;font-size:clamp(34px,11.4vw,54px);line-height:.95;color:var(--y);letter-spacing:-.02em;text-transform:uppercase}
+.head p{margin-top:8px;font-size:14.5px;color:var(--mut);max-width:34ch}
+.head p strong{color:#fff;font-weight:600}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.wheel-wrap{position:relative;width:var(--ws);height:var(--ws);margin:22px auto 10px;flex:none;animation:pop .9s .25s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-20deg)}}
+.halo{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,58,.38),transparent 70%);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.6}}
+.rim{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff3b0,#FFD73A 18%,#b8930d 34%,#FFD73A 52%,#fff3b0 66%,#FFD73A 82%,#b8930d 92%,#fff3b0);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.35)}
+#wheel{position:absolute;inset:4.2%;width:91.6%;height:91.6%;border-radius:50%;will-change:transform;box-shadow:inset 0 0 0 2px #132438}
+.lights{position:absolute;inset:0;pointer-events:none}
+.lights i{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:blink 1s steps(1) infinite}
+.lights i:nth-child(even){animation-delay:.5s}
+@keyframes blink{50%{background:#244365;box-shadow:none}}
+.gloss{position:absolute;inset:4.2%;border-radius:50%;background:linear-gradient(140deg,rgba(255,255,255,.2),transparent 38%,transparent 70%,rgba(0,0,0,.22));pointer-events:none}
+.pointer{position:absolute;left:50%;top:-5%;width:11%;height:14%;transform:translateX(-50%);transform-origin:50% 18%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));z-index:3}
+.hub{position:absolute;left:50%;top:50%;width:27%;height:27%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c7,#FFD73A 55%,#c9a211);color:#132438;font:900 clamp(12px,3.6vw,16px) Montserrat,sans-serif;letter-spacing:.08em;box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 -3px 6px rgba(0,0,0,.2),0 0 0 4px #132438;z-index:4;transition:transform .15s}
+.hub:active{transform:translate(-50%,-50%) scale(.93)}
+.hub::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--y);animation:ping 1.7s ease-out infinite}
+@keyframes ping{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.45)}}
+.spinning .hub::after{display:none}
+.rim::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 80%,rgba(255,255,255,.75) 90%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent 91%,#000 92%);mask:radial-gradient(closest-side,transparent 91%,#000 92%);animation:spinr 3.2s linear infinite}
+.tilt{position:absolute;inset:0;transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.wheel-wrap{perspective:900px}
+.spot{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% var(--sy,55%),transparent 0 26%,rgba(6,13,23,.72) 62%);opacity:0;transition:opacity .6s}
+.spot.on{opacity:1}
+.streak{position:absolute;inset:4.2%;border-radius:50%;pointer-events:none;opacity:0;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 2deg,transparent 2deg 9deg);-webkit-mask:radial-gradient(closest-side,transparent 30%,#000 60%);mask:radial-gradient(closest-side,transparent 30%,#000 60%);mix-blend-mode:screen}
+@keyframes bump{30%{transform:scale(1.06)}60%{transform:scale(.985)}}
+@keyframes shake{20%{transform:translate3d(-3px,2px,0)}40%{transform:translate3d(3px,-2px,0)}60%{transform:translate3d(-2px,-1px,0)}80%{transform:translate3d(2px,1px,0)}}
+.wheel-wrap.win{animation:bump .7s cubic-bezier(.2,1.2,.3,1)}
+.stage.shake{animation:shake .45s linear}
+.wheel-wrap.win .halo{animation:pulse .6s ease-in-out 4;background:radial-gradient(closest-side,rgba(255,215,58,.7),transparent 70%)}
+.cta{width:100%;max-width:380px;margin-top:14px;padding:17px 18px;border-radius:16px;background:var(--y);color:#132438;font:900 16px Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(255,215,58,.28);animation:rise .7s .5s both}
+.cta::before{content:"";position:absolute;top:0;bottom:0;width:38%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:sheen 2.8s ease-in-out infinite}
+@keyframes sheen{60%,100%{left:120%}}
+.cta[disabled]{opacity:.55}
+.proof{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--mut);animation:rise .7s .6s both}
+.proof span{padding:5px 10px;border:1px solid rgba(255,255,255,.18);border-radius:99px}
+.proof b{color:#fff;font-weight:600}
+.legal{margin-top:auto;padding-top:16px;font-size:11px;color:rgba(255,255,255,.55);text-align:center}
+.legal button{text-decoration:underline;color:inherit;font-size:11px}
+.demo{margin-top:8px;font-size:11px;color:#132438;background:var(--y);padding:3px 9px;border-radius:99px;display:inline-block}
+</style>
+<div class="spot" id="spot"></div>
+<main class="stage" id="stage">
+  <div class="top">
+    <div class="brand"><span id="hWm">OSMOSE <b>STUDIO</b> DIJON</span><img class="hlogo" id="hLogo" alt="Osmose Studio" hidden></div>
+    <button class="snd" id="sndBtn" aria-label="Couper ou activer le son"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndW" d="M16.5 8.5a5 5 0 010 7"/></svg></button>
+  </div>
+  <div class="head">
+    <small>Tournez la roue,</small>
+    <h1>Prenez soin<br>de vous.</h1>
+    <p><strong>100&nbsp;% gagnant.</strong> Jusqu'à <strong>3&nbsp;mois d'accompagnement</strong> offerts à Osmose Studio Dijon.</p>
+  </div>
+  <div class="wheel-wrap" id="wheelWrap">
+    <div class="halo"></div>
+    <div class="tilt" id="tilt"><div class="rim"></div>
+    <canvas id="wheel" width="760" height="760" aria-label="Roue des lots"></canvas>
+    <div class="streak" id="streak"></div>
+    <div class="gloss"></div><div class="lights" id="lights"></div></div>
+    <svg class="pointer" id="pointer" viewBox="0 0 40 52"><path d="M20 50 4 14a16 16 0 1132 0z" fill="#FFD73A" stroke="#132438" stroke-width="3"/><circle cx="20" cy="15" r="5" fill="#132438"/></svg>
+    <button class="hub" id="hub">JOUER</button>
+  </div>
+  <button class="cta" id="spinBtn">Lancer la roue</button>
+  <div class="proof"><span><b>4,9/5</b> · plus de 436 avis Google</span><span><b>+ 1 000</b> personnes accompagnées</span></div>
+  <div class="legal">Jeu gratuit sans obligation d'achat, réservé aux personnes majeures. <span id="dates"></span><br><button id="rulesBtn">Règlement et données personnelles</button><br><span class="demo" id="demoTag" hidden>Mode démonstration — coordonnées non transmises</span></div>
+</main>
+
+<style>
+/* ---------- Feuille : lot gagné + formulaire ---------- */
+.veil{position:fixed;inset:0;background:rgba(10,20,34,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:20;opacity:0;pointer-events:none;transition:opacity .4s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;max-height:94svh;overflow-y:auto;background:linear-gradient(180deg,#2b527a,#1a324d);border-radius:26px 26px 0 0;border-top:2px solid var(--y);padding:22px 22px 26px;transform:translateY(105%);transition:transform .65s cubic-bezier(.2,1,.3,1)}
+.sheet.on{transform:none}
+.sheet .tag{font:700 12px Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.sheet h2{font-weight:900;font-size:clamp(26px,8.4vw,36px);line-height:1;color:var(--y);text-transform:uppercase;margin:6px 0 8px}
+.sheet .sub{font-size:14px;color:var(--mut);margin-bottom:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:12px;font-weight:500;margin-bottom:5px;color:rgba(255,255,255,.85)}
+.f input{width:100%;padding:14px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);background:rgba(10,22,38,.45);color:#fff;font:500 16px Poppins,sans-serif;outline:0;transition:border-color .2s,box-shadow .2s}
+.f input:focus{border-color:var(--y);box-shadow:0 0 0 4px rgba(255,215,58,.18)}
+.f input.bad{border-color:#ff8f8f}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chips button{padding:8px 12px;border-radius:99px;border:1.5px solid rgba(255,255,255,.25);font-size:12.5px;transition:all .2s}
+.chips button.on{background:var(--y);border-color:var(--y);color:#132438;font-weight:600}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--mut);margin-bottom:9px}
+.ck input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:#FFD73A}
+.ck b{color:#fff;font-weight:600}
+.sep{font:700 11px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:14px 0 8px}
+.err{color:#ffb3b3;font-size:12.5px;min-height:18px;margin:4px 0}
+.sheet .cta{margin-top:6px;max-width:none;animation:none}
+.fine{font-size:10.5px;color:rgba(255,255,255,.5);margin-top:10px}
+</style>
+<div class="veil" id="veil"></div>
+<section class="sheet" id="sheet" aria-live="polite">
+  <div class="tag">Vous avez gagné</div>
+  <h2 id="shPrize"></h2>
+  <p class="sub" id="shSub">Dernière étape : indiquez à qui nous remettons ce lot.</p>
+  <form id="form" novalidate>
+    <div class="row">
+      <div class="f"><label for="prenom">Prénom</label><input id="prenom" autocomplete="given-name" required></div>
+      <div class="f"><label for="nom">Nom</label><input id="nom" autocomplete="family-name" required></div>
+    </div>
+    <div class="f"><label for="tel">Téléphone</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" required></div>
+    <div class="f"><label for="email">E-mail</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="vous@exemple.fr" required></div>
+    <div class="sep">Votre objectif (facultatif)</div>
+    <div class="chips" id="chips"></div>
+    <label class="ck"><input type="checkbox" id="okRules"><span><b>Je suis majeur(e) et j'accepte le règlement du jeu.</b> Mes coordonnées servent à me remettre mon lot.</span></label>
+    <div class="sep">Aller plus loin (facultatif)</div>
+    <label class="ck"><input type="checkbox" id="cMail"><span id="tMail">Oui, je veux recevoir <b>La Lettre Osmose</b> par e-mail : un conseil simple chaque semaine pour mon objectif, et les offres d'Osmose Studio.</span></label>
+    <label class="ck"><input type="checkbox" id="cSms"><span id="tSms">Oui, je veux recevoir par <b>SMS</b> les rappels et les offres d'Osmose Studio.</span></label>
+    <label class="ck"><input type="checkbox" id="cTel"><span id="tTel">Oui, j'accepte qu'Osmose Studio m'appelle par <b>téléphone</b> pour me présenter ses accompagnements.</span></label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="cta" type="submit">Recevoir mon lot</button>
+    <p class="fine">Ces trois accords sont libres : votre lot vous est remis dans tous les cas. Vous pouvez les retirer à tout moment. Détails dans le <a href="#" id="rulesBtn2">règlement</a>.</p>
+  </form>
+</section>
+
+<style>
+/* ---------- Film de félicitations ---------- */
+.film{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 80% at 50% 30%,#2f5a86,#1a324d 55%,#0d1a2a);overflow:hidden}
+.film::before{content:"";position:absolute;inset:-40px;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:34px 34px;animation:drift 20s linear infinite}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.bars{position:absolute;top:22px;left:26px;right:26px;display:flex;gap:5px;z-index:6}
+.bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:var(--y)}
+.sc{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:60px 30px 40px;z-index:4;max-width:520px;margin:0 auto}
+.sc.on{display:flex}
+.rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(rgba(255,215,58,.1) 0 7deg,transparent 7deg 18deg);animation:spinr 22s linear infinite;mask-image:radial-gradient(closest-side,#000,transparent 62%);-webkit-mask-image:radial-gradient(closest-side,#000,transparent 62%)}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash .9s ease-out both;z-index:5;pointer-events:none}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.s1 .big{font:900 clamp(74px,27vw,150px)/.85 Montserrat,sans-serif;color:var(--y);text-align:center;letter-spacing:-.04em;animation:slam .8s cubic-bezier(.2,1.5,.3,1) both;text-shadow:0 10px 40px rgba(255,215,58,.45)}
+@keyframes slam{from{opacity:0;transform:scale(3.4) rotate(-8deg);filter:blur(14px)}}
+.s1 .ln{height:4px;background:#fff;margin:18px auto 0;width:0;animation:grow .7s .5s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes grow{to{width:62%}}
+.s2 small,.s3 small{font:700 clamp(18px,5.4vw,24px) Montserrat,sans-serif;display:block;animation:rise .6s both}
+.s2 .name{font:900 96px/.95 Montserrat,sans-serif;color:var(--y);text-transform:uppercase;white-space:nowrap;letter-spacing:-.03em;margin-top:6px}
+.s2 .name span{display:inline-block;animation:letter .7s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes letter{from{opacity:0;transform:translateY(80px) rotate(12deg) scale(.6)}}
+.s2 .acc,.s3 .acc{padding-left:16px;border-left:4px solid var(--y)}
+.s2 p{margin-top:16px;font-size:16px;color:var(--mut);animation:rise .6s .7s both}
+.s3 h2{font-weight:900;font-size:76px;line-height:.98;color:var(--y);text-transform:uppercase;letter-spacing:-.02em;margin-top:8px}
+.s3 h2 span{display:block;overflow:hidden;white-space:nowrap;padding-bottom:.06em}
+.s3 h2 span i{display:block;font-style:normal;animation:mask .8s cubic-bezier(.2,1,.2,1) both}
+@keyframes mask{from{transform:translateY(110%)}}
+.s3 p{margin-top:16px;font-size:15.5px;color:#fff;animation:rise .7s .9s both}
+.s4{justify-content:flex-start;overflow-y:auto;padding-top:54px}
+.s4 .hi{font:700 14px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);animation:rise .6s both}
+.ticket{position:relative;margin-top:12px;border-radius:22px;background:#fff;color:#132438;padding:20px 20px 18px;box-shadow:0 26px 60px rgba(0,0,0,.5);animation:flip 1s cubic-bezier(.2,1.1,.3,1) both;transform-origin:50% 0}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateX(-75deg) translateY(40px)}}
+.ticket::before,.ticket::after{content:"";position:absolute;top:var(--cut,58%);width:22px;height:22px;border-radius:50%;background:#1a324d;margin-top:-11px}
+.ticket::before{left:-11px}.ticket::after{right:-11px}
+.ticket .t{font:800 10px Montserrat,sans-serif;letter-spacing:.12em;color:#244365;white-space:nowrap}
+.ticket h3{font-weight:900;font-size:clamp(18px,6vw,27px);overflow-wrap:anywhere;line-height:1;text-transform:uppercase;margin:6px 0 8px;color:#244365}
+.ticket p{font-size:13.5px;color:#3b4d61}
+.ticket hr{border:0;border-top:2px dashed #c4ced9;margin:16px 0 14px}
+.code{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.code div small{display:block;font-size:11px;color:#5d6f83}
+.code strong{font:900 24px Montserrat,sans-serif;letter-spacing:.1em;color:#132438}
+.code button{padding:9px 13px;border-radius:10px;background:#244365;color:#fff;font-size:12px;font-weight:600}
+.ticket .who{margin-top:10px;font-size:12px;color:#5d6f83}
+.bonus{position:relative;margin-top:14px;border-radius:14px;padding:13px 14px;background:linear-gradient(120deg,#244365,#16293f);color:#fff;overflow:hidden;animation:rise .7s .9s both}
+.bonus::after{content:"";position:absolute;top:0;bottom:0;width:34%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,215,58,.35),transparent);animation:sheen 3s 1.6s ease-in-out infinite}
+.bonus span{font:800 10px Montserrat,sans-serif;letter-spacing:.2em;color:var(--y)}
+.bonus strong{display:block;font:900 22px/1.1 Montserrat,sans-serif;color:var(--y);margin:3px 0 4px;text-transform:uppercase}
+.bonus p{font-size:12px;color:rgba(255,255,255,.82)}
+.plus{display:inline-block;margin-top:16px;padding:9px 16px;border-radius:99px;background:var(--y);color:#132438;font:900 15px Montserrat,sans-serif;animation:plus .8s 1.5s cubic-bezier(.2,1.6,.3,1) both}
+@keyframes plus{from{opacity:0;transform:scale(.3) rotate(-8deg)}}
+.shine{position:absolute;inset:0;border-radius:22px;overflow:hidden;pointer-events:none}
+.shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,215,58,.45),transparent);transform:skewX(-18deg);animation:sheen 3.4s 1s ease-in-out infinite}
+.steps{margin:18px 0 6px;display:grid;gap:10px;animation:rise .7s .6s both}
+.steps div{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:var(--mut)}
+.steps div b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--y);color:#132438;font:900 12px Montserrat,sans-serif;display:grid;place-items:center}
+.steps strong{color:#fff;font-weight:600}
+.s4 .cta{animation:rise .7s .8s both;max-width:none;display:block;text-align:center;text-decoration:none}
+.ghostbtn{display:block;width:100%;text-align:center;margin-top:10px;padding:14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);font:700 13px Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-decoration:none}
+.replay{display:block;margin:14px auto 0;font-size:12px;color:var(--mut);text-decoration:underline}
+</style>
+<div class="film" id="film" hidden>
+  <div class="rays"></div>
+  <canvas id="confetti"></canvas>
+  <div class="bars" id="bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  <section class="sc s1"><div class="flash"></div><div class="big">BRAVO</div><div class="ln"></div></section>
+  <section class="sc s2"><div class="acc"><small>Félicitations,</small><div class="name" id="fName"></div></div><p>La roue a parlé. Votre lot vous attend à Osmose Studio Dijon.</p></section>
+  <section class="sc s3"><div class="acc"><small>Vous avez gagné</small><h2 id="fPrize"></h2></div><p id="fDesc"></p><div><span class="plus" id="fPlus" hidden></span></div></section>
+  <section class="sc s4">
+    <div class="hi" id="fHi"></div>
+    <div class="ticket"><div class="shine"></div>
+      <div class="t">OSMOSE STUDIO DIJON · BON CADEAU</div>
+      <h3 id="tPrize"></h3><p id="tDesc"></p><hr>
+      <div class="code"><div><small>Votre code personnel</small><strong id="tCode"></strong></div><button id="copyBtn">Copier</button></div>
+      <div class="who" id="tWho"></div>
+      <div class="bonus" id="tBonus" hidden><span>BONUS OFFERT</span><strong id="tBonusT"></strong><p id="tBonusD"></p></div>
+    </div>
+    <div class="steps">
+      <div><b>1</b><span><strong>Gardez ce code.</strong> Faites une capture d'écran de ce bon.</span></div>
+      <div><b>2</b><span><strong>Réservez votre créneau</strong> avec le bouton ci-dessous, ou attendez notre appel sous 48&nbsp;h.</span></div>
+      <div><b>3</b><span><strong>Présentez votre code au Studio</strong>, 3 rue Marguerite Yourcenar à Dijon, avant le <span id="tExp"></span>.</span></div>
+    </div>
+    <a class="cta" id="bookBtn" target="_blank" rel="noopener" hidden>Réserver mon créneau</a>
+    <a class="ghostbtn" id="igBtn" target="_blank" rel="noopener">Découvrir le Studio sur Instagram</a>
+    <button class="replay" id="replayBtn">Revoir l'animation</button>
+    <button class="replay" id="resetBtn" hidden>Rejouer (démonstration)</button>
+  </section>
+</div>
+
+<style>
+/* ---------- Règlement ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,20,34,.8);display:grid;place-items:end center}
+.modal .box{background:#fff;color:#1c2b3c;width:100%;max-width:520px;max-height:88svh;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 22px 30px;font-size:13px}
+.modal h2{font-size:20px;font-weight:900;color:#244365;margin-bottom:4px}
+.modal h3{font-size:13px;font-weight:800;color:#244365;margin:16px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+.modal table{width:100%;border-collapse:collapse;margin-top:6px}
+.modal td{padding:6px 4px;border-bottom:1px solid #e3e8ee;vertical-align:top}
+.modal td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.modal .x{float:right;width:34px;height:34px;border-radius:50%;background:#244365;color:#fff;font-size:18px}
+.modal .note{background:#fff7d1;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:12px}
+</style>
+<div class="modal" id="rules" hidden><div class="box">
+  <button class="x" id="rulesX" aria-label="Fermer">×</button>
+  <h2>Règlement du jeu « La Roue Osmose »</h2>
+  <div class="note">Modèle à faire relire et à compléter (dates, adresse, valeurs des lots, partenaires) avant le lancement.</div>
+  <h3>1. Organisateur</h3><p id="rOrg"></p>
+  <h3>2. Durée et accès</h3><p id="rDates"></p>
+  <h3>3. Participation</h3><p>Jeu gratuit et sans obligation d'achat, ouvert à toute personne physique majeure résidant en France métropolitaine. Une seule participation par personne (même nom, même téléphone ou même e-mail) pendant toute la durée du jeu. Le personnel d'Osmose Studio et des commerces partenaires ne peut pas participer.</p>
+  <h3>4. Principe</h3><p>Le participant scanne le QR code, lance la roue, puis renseigne ses coordonnées pour recevoir son lot. Le lot est attribué par tirage aléatoire instantané. Chaque participation est gagnante. Les chances d'obtenir chaque lot sont indiquées ci-dessous.</p>
+  <h3>5. Lots</h3><table id="rLots"></table>
+  <p style="margin-top:8px">Les lots sont nominatifs, non cessibles, non échangeables et ne peuvent pas être convertis en argent. Les lots d'accompagnement sont réservés aux personnes qui ne sont pas déjà adhérentes du Studio. Si un lot devient indisponible, il est remplacé par un lot de nature et de valeur équivalentes.</p>
+  <p style="margin-top:8px" id="rBonus"></p>
+  <h3>6. Remise des lots</h3><p id="rRemise"></p>
+  <h3>7. Données personnelles</h3><p>Les coordonnées recueillies sont traitées par l'organisateur pour gérer le jeu et remettre les lots. Elles ne sont utilisées pour l'envoi d'offres par e-mail, SMS ou téléphone que si le participant a coché l'accord correspondant, et ne sont transmises à aucun tiers. Les données des participants sans accord de prospection sont supprimées à la fin du jeu et du délai de réclamation ; celles des personnes ayant donné leur accord sont conservées au plus 3 ans après le dernier contact. Chacun peut accéder à ses données, les faire rectifier ou supprimer et retirer son accord à tout moment en écrivant à l'organisateur, et peut saisir la CNIL.</p>
+  <h3>8. Réclamations et modifications</h3><p>Toute réclamation doit être adressée à l'organisateur au plus tard 30 jours après la fin du jeu. L'organisateur peut modifier, reporter ou annuler le jeu si les circonstances l'exigent ; les lots déjà gagnés restent acquis.</p>
+</div></div>
+
+<script>
+/* =====================================================================
+   CONFIGURATION — tout ce qui se règle sans toucher au reste
+   ===================================================================== */
+const CONFIG = {
+  // Base de données du jeu (tirage, bons uniques). Vide = mode démonstration, rien n'est enregistré.
+  api: { url: "https://fowphkenripqxhcjtydo.supabase.co", key: "sb_publishable_AFKWA1JSMQ6dWidB8u8iLg_813NZY2a" },
+  logo: "logo.png",                                   // logo officiel, fichier PNG placé à côté de cette page
+  bookingUrl: "https://reservation.osmose-studio-dijon.fr/",   // page de réservation du Studio
+  instagram: "https://www.instagram.com/osmose.studio.dijon/",
+  organisateur: "SARL SVOT — Osmose Studio Dijon",
+  adresse: "3 rue Marguerite Yourcenar, Dijon",
+  contact: "[e-mail de contact à compléter]",
+  debut: "2026-12-12", fin: "2027-02-12",             // période de 2 mois (à ajuster)
+  avoir: { montant: 50, jours: 7 },                   // bonus : avoir en euros, utilisable N jours après la venue (0 = pas de bonus)
+  validiteJours: 30,                                  // délai pour utiliser le lot
+  objectifs: ["Perdre du poids","Me tonifier","Me renforcer","Soulager les maux du quotidien","Évacuer le stress"],
+  // Ordre = ordre sur la roue. "chance" en % (total = 100). Tirage réellement aléatoire selon ces chances.
+  lots: [
+    {id:"3mois",  l1:"3 MOIS",       l2:"d'accompagnement", titre:"3 mois d'accompagnement",   chance:0.5, top:1,
+     desc:"3 mois d'accompagnement exclusif à Osmose Studio : séances en petit groupe de 12 personnes maximum, bilans réguliers et suivi par un éducateur sportif diplômé d'État."},
+    {id:"decouv", l1:"SÉANCE",       l2:"découverte",       titre:"Une séance découverte",     chance:25,
+     desc:"Une séance de 45 minutes en petit groupe pour découvrir la méthode Osmose, quel que soit votre niveau."},
+    {id:"cryo",   l1:"CRYO",         l2:"corps entier",     titre:"Une cryothérapie corps entier", chance:5,
+     desc:"Une session de cryothérapie corps entier pour récupérer et relâcher les tensions."},
+    {id:"bilan",  l1:"BILAN",        l2:"forme",            titre:"Un bilan forme",            chance:20,
+     desc:"Un bilan forme individuel avec un éducateur sportif pour faire le point et repartir avec des repères clairs."},
+    {id:"presso5",l1:"5 PRESSO",     l2:"thérapies",        titre:"5 séances de pressothérapie", chance:3,
+     desc:"Cinq séances de pressothérapie pour des jambes légères et une meilleure récupération."},
+    {id:"nutri",  l1:"PLAN",         l2:"nutrition",        titre:"Un plan nutrition adapté",  chance:15,
+     desc:"Un plan nutrition construit à partir de votre situation et de votre objectif."},
+    {id:"1mois",  l1:"1 MOIS",       l2:"d'accompagnement", titre:"1 mois d'accompagnement",   chance:1.5, top:1,
+     desc:"Un mois d'accompagnement à Osmose Studio : séances en petit groupe et suivi par un éducateur sportif diplômé d'État."},
+    {id:"osmosia",l1:"OSMOSIA",      l2:"remise privilège", titre:"Une remise chez Osmosia",   chance:15,
+     desc:"Une remise privilège à utiliser chez Osmosia."},
+    {id:"presso1",l1:"PRESSO",       l2:"1 séance",         titre:"Une séance de pressothérapie", chance:10,
+     desc:"Une séance de pressothérapie pour des jambes légères et une sensation de détente."},
+    {id:"vertical",l1:"VERTICAL'ART",l2:"1 séance",         titre:"Une séance chez Vertical'Art", chance:5,
+     desc:"Une séance d'escalade de bloc chez Vertical'Art, à Chenôve."}
+  ]
+};
+
+/* ============================ Utilitaires ============================ */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const KEY = "roue-osmose-v1";
+const frDate = d => new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+const N = CONFIG.lots.length, SEG = 360 / N;
+// Commerce d'origine : ...?c=boulangerie-dupont  (ou #boulangerie-dupont)
+const commerce = (new URLSearchParams(location.search).get("c") || location.hash.replace("#","") || "direct").slice(0,60);
+let memo = { won:null, lead:null };   // état en mémoire (le stockage navigateur peut manquer)
+
+/* ======================= Base de données (API) ======================= */
+const API_ON = !!(CONFIG.api.url && CONFIG.api.key);
+async function rpc(fn, args){
+  const r = await fetch(CONFIG.api.url.replace(/\/$/,"") + "/rest/v1/rpc/" + fn, { method:"POST",
+    headers:{ "Content-Type":"application/json", apikey:CONFIG.api.key, Authorization:"Bearer " + CONFIG.api.key }, body:JSON.stringify(args) });
+  if(!r.ok) throw new Error("reseau"); return r.json();
+}
+const MSG = { pas_commence:"Le jeu n'a pas encore commencé.", termine:"Le jeu est terminé. Merci à tous les participants.",
+  trop_de_tirages:"Trop de tentatives depuis cette connexion. Réessayez plus tard.", deja_joue:"Ce téléphone ou cet e-mail a déjà participé. Une seule participation par personne.",
+  tirage_invalide:"Ce tirage a expiré. Rechargez la page pour rejouer.", champs:"Merci de vérifier les champs.", majorite:"Le jeu est réservé aux personnes majeures.",
+  reseau:"Connexion impossible. Vérifiez votre réseau et réessayez." };
+function toast(code){ const b = $("#spinBtn"); b.disabled = true; b.textContent = "Indisponible"; $("#dates").textContent = MSG[code] || MSG.reseau; $("#dates").style.color = "#FFD73A"; }
+
+/* ============================== Son ================================== */
+let actx = null, soundOn = true;
+function audio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function beep(freq, dur, type="triangle", vol=.08, when=0){
+  if(!soundOn) return; const a = audio(); if(!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when;
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const tick = () => { beep(1500,.035,"square",.04); if(navigator.vibrate) try{navigator.vibrate(4)}catch(e){} };
+const fanfare = () => [523,659,784,1047,1319].forEach((f,i)=>beep(f,.5,"triangle",.09,i*.11));
+$("#sndBtn").onclick = () => { soundOn = !soundOn; $("#sndW").style.opacity = soundOn ? 1 : 0; $("#sndBtn").style.opacity = soundOn ? 1 : .5; };
+
+/* ============================ La roue ================================ */
+const cv = $("#wheel"), cx = cv.getContext("2d");
+function drawWheel(hi=-1){
+  const S = cv.width, R = S/2; cx.clearRect(0,0,S,S); cx.save(); cx.translate(R,R);
+  CONFIG.lots.forEach((lot,i)=>{
+    const a0 = (-90 + (i-.5)*SEG) * Math.PI/180, a1 = a0 + SEG*Math.PI/180;
+    cx.beginPath(); cx.moveTo(0,0); cx.arc(0,0,R,a0,a1); cx.closePath();
+    const g = cx.createRadialGradient(0,0,R*.15,0,0,R);
+    if(lot.top){ g.addColorStop(0,"#fff3b0"); g.addColorStop(1,"#FFD73A"); }
+    else if(i%2){ g.addColorStop(0,"#3a6c9e"); g.addColorStop(1,"#2a517a"); }
+    else { g.addColorStop(0,"#244365"); g.addColorStop(1,"#162c45"); }
+    cx.fillStyle = g; cx.fill();
+    if(i===hi){ cx.fillStyle = "rgba(255,255,255,.28)"; cx.fill(); }
+    cx.strokeStyle = "rgba(255,215,58,.75)"; cx.lineWidth = 3; cx.stroke();
+    // libellé le long du rayon
+    cx.save(); cx.rotate(i*SEG*Math.PI/180 - Math.PI/2);
+    cx.textAlign = "right"; cx.textBaseline = "middle";
+    const col = lot.top ? "#132438" : "#fff", maxW = R*.58;
+    let fs = 40; cx.font = `900 ${fs}px Montserrat, sans-serif`;
+    while(cx.measureText(lot.l1).width > maxW && fs > 16){ fs -= 2; cx.font = `900 ${fs}px Montserrat, sans-serif`; }
+    cx.fillStyle = col; cx.fillText(lot.l1, R*.93, -13);
+    let fs2 = 21; cx.font = `600 ${fs2}px Poppins, sans-serif`;
+    while(cx.measureText(lot.l2).width > maxW && fs2 > 12){ fs2 -= 1; cx.font = `600 ${fs2}px Poppins, sans-serif`; }
+    cx.fillStyle = lot.top ? "#244365" : "rgba(255,255,255,.82)"; cx.fillText(lot.l2, R*.93, 20);
+    cx.restore();
+  });
+  cx.beginPath(); cx.arc(0,0,R*.17,0,7); cx.fillStyle = "#132438"; cx.fill();
+  cx.restore();
+}
+drawWheel();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>drawWheel());
+// ampoules du pourtour
+(function(){ const L = $("#lights"); for(let i=0;i<24;i++){ const a = i/24*2*Math.PI, d = document.createElement("i");
+  d.style.left = (50 + 47.9*Math.sin(a)) + "%"; d.style.top = (50 - 47.9*Math.cos(a)) + "%"; L.appendChild(d); } })();
+
+let rot = 0, spinning = false, idle = true, lastT = 0;
+function idleLoop(t){ if(!idle) return; if(lastT) rot += (t-lastT)*.012; lastT = t; cv.style.transform = `rotate(${rot}deg)`; requestAnimationFrame(idleLoop); }
+requestAnimationFrame(idleLoop);
+
+function pickLot(){ // tirage pondéré, réellement aléatoire
+  const total = CONFIG.lots.reduce((s,l)=>s+l.chance,0);
+  const buf = new Uint32Array(1); let r;
+  try{ crypto.getRandomValues(buf); r = buf[0]/4294967296*total; }catch(e){ r = Math.random()*total; }
+  for(let i=0;i<N;i++){ r -= CONFIG.lots[i].chance; if(r < 0) return i; } return N-1;
+}
+async function spin(){
+  if(spinning || memo.won !== null) return;
+  audio(); if(actx && actx.state === "suspended") actx.resume();
+  spinning = true; $("#spinBtn").disabled = true; $("#spinBtn").textContent = "La roue tourne…";
+  let idx;
+  if(API_ON){
+    try{ const r = await rpc("roue_spin",{p_commerce:commerce});
+      if(r.erreur){ spinning = false; toast(r.erreur); return; }
+      idx = CONFIG.lots.findIndex(l=>l.id === r.lot_id); memo.token = r.token;
+      if(idx < 0){ spinning = false; toast("reseau"); return; }
+    }catch(e){ spinning = false; $("#spinBtn").disabled = false; $("#spinBtn").textContent = "Réessayer"; return; }
+  } else idx = pickLot();
+  idle = false; $("#wheelWrap").classList.add("spinning");
+  const jitter = (Math.random()-.5) * (SEG - 10);
+  const base = ((rot % 360) + 360) % 360;
+  let delta = ((-idx*SEG + jitter - base) % 360 + 360) % 360;
+  const from = rot, to = rot + 360*7 + delta, dur = 7200, WIND = 520, BACK = 16, t0 = performance.now();
+  let lastSeg = Math.floor((from + SEG/2)/SEG), prev = rot;
+  const ptr = $("#pointer"), streak = $("#streak"), halo = document.querySelector(".halo");
+  $("#spot").style.setProperty("--sy", ((cv.getBoundingClientRect().top + cv.offsetHeight/2) / innerHeight * 100) + "%");
+  (function frame(now){
+    const el = now - t0;
+    if(el < WIND){                                    // élan : la roue recule avant de partir
+      const w = el / WIND; rot = from - BACK * Math.sin(w * Math.PI / 2) * (1 - w * .15);
+      cv.style.transform = `rotate(${rot}deg)`; prev = rot; return requestAnimationFrame(frame);
+    }
+    const p = Math.min(1,(el - WIND)/dur);
+    const e = 1 - Math.pow(1-p, 4.2);                 // forte inertie en fin de course
+    const start = from - BACK * .85;
+    rot = start + (to-start)*e; cv.style.transform = `rotate(${rot}deg)`;
+    const speed = Math.abs(rot - prev); prev = rot;   // degrés par image
+    cv.style.filter = speed > 4 ? `blur(${Math.min(1.8, speed * .06)}px)` : "none";
+    streak.style.opacity = Math.min(.9, speed / 22); streak.style.transform = `rotate(${rot * .35}deg)`;
+    halo.style.opacity = .5 + Math.min(.5, speed / 30);
+    const s = Math.floor((rot + SEG/2)/SEG);
+    if(s !== lastSeg){ lastSeg = s; tick();
+      if(ptr.animate) ptr.animate([{transform:"translateX(-50%) rotate(-22deg)"},{transform:"translateX(-50%) rotate(0)"}],{duration:140,easing:"ease-out"}); }
+    if(p < 1) requestAnimationFrame(frame); else { cv.style.filter = "none"; streak.style.opacity = 0; halo.style.opacity = ""; landed(idx); }
+  })(t0);
+}
+function landed(idx){
+  spinning = false; memo.won = idx; drawWheel(idx); fanfare();
+  $("#wheelWrap").classList.add("win"); $("#stage").classList.add("shake"); $("#spot").classList.add("on");
+  let fl = 0; const blink = setInterval(()=>{ drawWheel(fl++ % 2 ? idx : -1); if(fl > 7){ clearInterval(blink); drawWheel(idx); } }, 130);
+  if(navigator.vibrate) try{navigator.vibrate([60,40,120])}catch(e){}
+  store.set(KEY,{won:idx, token:memo.token||null, at:Date.now()});
+  $("#spinBtn").textContent = "Lot gagné";
+  setTimeout(()=>openSheet(idx), 1100);
+}
+$("#hub").onclick = spin; $("#spinBtn").onclick = spin;
+
+/* ========================== Formulaire =============================== */
+let objectif = "";
+CONFIG.objectifs.forEach(o=>{ const b = document.createElement("button"); b.type="button"; b.textContent = o;
+  b.onclick = ()=>{ const on = !b.classList.contains("on"); document.querySelectorAll("#chips button").forEach(x=>x.classList.remove("on")); if(on) b.classList.add("on"); objectif = on ? o : ""; };
+  $("#chips").appendChild(b); });
+function openSheet(idx){ $("#spot").classList.remove("on"); if(CONFIG.avoir.montant > 0) $("#shSub").textContent = "Et en bonus : un avoir de " + CONFIG.avoir.montant + "\u00a0€. Dernière étape : indiquez à qui nous remettons le tout."; $("#shPrize").textContent = CONFIG.lots[idx].titre; $("#veil").classList.add("on"); $("#sheet").classList.add("on"); }
+function closeSheet(){ $("#veil").classList.remove("on"); $("#sheet").classList.remove("on"); }
+function makeCode(){ const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for(let i=0;i<6;i++) s += c[Math.floor(Math.random()*c.length)]; return "OSM-" + s; }
+
+$("#form").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const v = id => $("#"+id).value.trim(), bad = [];
+  const tel = v("tel").replace(/[\s.\-]/g,"");
+  if(v("prenom").length < 2) bad.push("prenom");
+  if(v("nom").length < 2) bad.push("nom");
+  if(!/^(\+33|0033|0)[1-9]\d{8}$/.test(tel)) bad.push("tel");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))) bad.push("email");
+  ["prenom","nom","tel","email"].forEach(id=>$("#"+id).classList.toggle("bad", bad.includes(id)));
+  if(bad.length){ $("#err").textContent = "Merci de vérifier les champs signalés."; $("#"+bad[0]).focus(); return; }
+  if(!$("#okRules").checked){ $("#err").textContent = "Merci de confirmer que vous êtes majeur(e) et que vous acceptez le règlement."; return; }
+  $("#err").textContent = "";
+  const lot = CONFIG.lots[memo.won];
+  const lead = { prenom:v("prenom"), nom:v("nom"), telephone:tel, email:v("email").toLowerCase(), objectif,
+    lot_id:lot.id, lot:lot.titre, code:makeCode(), commerce, date:new Date().toISOString(),
+    accord_email:$("#cMail").checked, accord_sms:$("#cSms").checked, accord_telephone:$("#cTel").checked,
+    expire: new Date(Date.now()+CONFIG.validiteJours*864e5).toISOString() };
+  if(API_ON){
+    const btn = $("#form button[type=submit]"); btn.disabled = true; btn.textContent = "Un instant…";
+    const textes = {}; if(lead.accord_email) textes.email = $("#tMail").textContent; if(lead.accord_sms) textes.sms = $("#tSms").textContent; if(lead.accord_telephone) textes.phone_call = $("#tTel").textContent;
+    let r; try{ r = await rpc("roue_claim",{p_token:memo.token, p_prenom:lead.prenom, p_nom:lead.nom, p_telephone:lead.telephone, p_email:lead.email,
+        p_objectif:objectif||null, p_majeur:true, p_accord_email:lead.accord_email, p_accord_sms:lead.accord_sms, p_accord_tel:lead.accord_telephone, p_textes_accords:textes}); }
+    catch(e){ r = {erreur:"reseau"}; }
+    btn.disabled = false; btn.textContent = "Recevoir mon lot";
+    if(r.erreur){ $("#err").textContent = MSG[r.erreur] || MSG.reseau; return; }
+    lead.code = r.code; lead.expire = r.expire;
+    const i = CONFIG.lots.findIndex(l=>l.id === r.lot_id); if(i >= 0){ memo.won = i; lead.lot_id = r.lot_id; lead.lot = CONFIG.lots[i].titre; }
+  }
+  memo.lead = lead; store.set(KEY,{won:memo.won, lead, at:Date.now()});
+  closeSheet(); setTimeout(()=>playFilm(false), 350);
+});
+
+/* ====================== Film de félicitations ======================== */
+const scenes = [...document.querySelectorAll(".sc")], DUR = [1900, 2700, 3600];
+let filmTimers = [];
+function fit(el, max, min){ let fs = max; el.style.fontSize = fs+"px"; const w = el.parentElement.clientWidth - 4;
+  while(el.scrollWidth > w && fs > min){ fs -= 2; el.style.fontSize = fs+"px"; } }
+function fillFilm(){
+  const lot = CONFIG.lots[memo.won], L = memo.lead;
+  const nm = $("#fName"); nm.innerHTML = "";
+  [...L.prenom].forEach((ch,i)=>{ const s = document.createElement("span"); s.textContent = ch === " " ? " " : ch; s.style.animationDelay = (.15+i*.06)+"s"; nm.appendChild(s); });
+  $("#fPrize").innerHTML = lot.titre.split(" ").reduce((rows,w)=>{ const last = rows[rows.length-1]; if(last && (last+" "+w).length <= 13) rows[rows.length-1] = last+" "+w; else rows.push(w); return rows; },[])
+    .map((r,i)=>`<span><i style="animation-delay:${.15+i*.14}s">${r}</i></span>`).join("");
+  $("#fDesc").textContent = lot.desc;
+  $("#fHi").textContent = "Votre bon, " + L.prenom;
+  $("#tPrize").textContent = lot.titre; $("#tDesc").textContent = lot.desc; $("#tCode").textContent = L.code;
+  $("#tWho").textContent = "Au nom de " + L.prenom + " " + L.nom + " · valable jusqu'au " + frDate(L.expire);
+  $("#tExp").textContent = frDate(L.expire);
+  if(CONFIG.avoir.montant > 0){ const m = CONFIG.avoir.montant + "\u00a0€";
+    $("#fPlus").textContent = "+ un avoir de " + m + " en bonus"; $("#fPlus").hidden = false;
+    $("#tBonusT").textContent = "Avoir de " + m; $("#tBonus").hidden = false;
+    $("#tBonusD").textContent = "À déduire de votre premier accompagnement à Osmose Studio, dans les " + CONFIG.avoir.jours + " jours qui suivent votre venue. Même code que votre bon."; }
+  $("#igBtn").href = CONFIG.instagram;
+  if(CONFIG.bookingUrl){ $("#bookBtn").href = CONFIG.bookingUrl; $("#bookBtn").hidden = false; }
+}
+function show(k){
+  scenes.forEach((s,i)=>s.classList.toggle("on", i===k));
+  void scenes[k].offsetWidth;
+  document.querySelectorAll("#bars b").forEach((b,i)=>{ b.style.transition = "none"; b.style.width = i<k ? "100%" : "0";
+    if(i===k){ void b.offsetWidth; b.style.transition = `width ${(DUR[k]||600)}ms linear`; b.style.width = "100%"; } });
+  if(k===1) fit($("#fName"), 96, 34);
+  if(k===2){ const h=$("#fPrize"); let fs=76; h.style.fontSize=fs+"px"; const over=()=>[...h.querySelectorAll("i")].some(i=>i.scrollWidth>h.clientWidth); while(over()&&fs>26){ fs-=2; h.style.fontSize=fs+"px"; } }
+}
+function playFilm(direct){
+  fillFilm(); $("#film").hidden = false; $("#stage").style.visibility = "hidden";
+  filmTimers.forEach(clearTimeout); filmTimers = [];
+  if(direct){ show(3); return; }
+  startConfetti(); fanfare(); show(0);
+  let t = 0; DUR.forEach((d,i)=>{ t += d; filmTimers.push(setTimeout(()=>{ show(i+1); if(i===1){ burst(140); beep(880,.4,"triangle",.08); } if(i===2){ burst(90); fanfare(); } }, t)); });
+}
+$("#replayBtn").onclick = ()=>playFilm(false);
+$("#copyBtn").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("#tCode").textContent); $("#copyBtn").textContent = "Copié"; }catch(e){ $("#copyBtn").textContent = "Notez-le"; } };
+$("#resetBtn").onclick = ()=>{ store.del(KEY); location.reload(); };
+
+/* ============================ Confettis ============================== */
+const cf = $("#confetti"), cc = cf.getContext("2d"); let parts = [], cfOn = false;
+function sizeCf(){ const d = Math.min(2, window.devicePixelRatio||1); cf.width = innerWidth*d; cf.height = innerHeight*d; cc.setTransform(d,0,0,d,0,0); }
+function burst(n){ const cols = ["#FFD73A","#ffffff","#7fb2e5","#fff3b0"];
+  for(let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, v = 6+Math.random()*12;
+    parts.push({x:innerWidth/2, y:innerHeight*.42, vx:Math.cos(a)*v, vy:Math.sin(a)*v-6, w:5+Math.random()*7, h:8+Math.random()*10, r:Math.random()*6, vr:(Math.random()-.5)*.5, c:cols[i%4], life:0}); } }
+function startConfetti(){ sizeCf(); parts = []; burst(170); if(cfOn) return; cfOn = true;
+  (function loop(){ cc.clearRect(0,0,innerWidth,innerHeight);
+    parts = parts.filter(p=>p.y < innerHeight+40 && p.life < 420);
+    parts.forEach(p=>{ p.life++; p.vy += .28; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cc.save(); cc.translate(p.x,p.y); cc.rotate(p.r); cc.scale(1, Math.cos(p.life*.2)); cc.fillStyle = p.c; cc.fillRect(-p.w/2,-p.h/2,p.w,p.h); cc.restore(); });
+    if(parts.length) requestAnimationFrame(loop); else cfOn = false; })(); }
+addEventListener("resize", sizeCf);
+
+/* ============================ Règlement ============================== */
+$("#dates").textContent = "Du " + frDate(CONFIG.debut) + " au " + frDate(CONFIG.fin) + ".";
+$("#rOrg").textContent = "Le jeu est organisé par " + CONFIG.organisateur + ", " + CONFIG.adresse + ". Contact : " + CONFIG.contact + ".";
+$("#rDates").textContent = "Le jeu se déroule du " + frDate(CONFIG.debut) + " au " + frDate(CONFIG.fin) + " inclus. Il est accessible en scannant le QR code affiché chez les commerces partenaires de Dijon et de ses environs.";
+$("#rRemise").textContent = "Le gagnant reçoit immédiatement un bon avec un code personnel. L'organisateur le contacte pour fixer un rendez-vous. Le lot doit être utilisé dans les " + CONFIG.validiteJours + " jours qui suivent la participation ; passé ce délai, il est perdu.";
+$("#rBonus").textContent = CONFIG.avoir.montant > 0 ? "Bonus : chaque participant reçoit en plus de son lot un avoir de " + CONFIG.avoir.montant + " € à valoir sur un premier accompagnement à Osmose Studio. Cet avoir est une remise et non un lot : il est utilisable une seule fois, dans les " + CONFIG.avoir.jours + " jours qui suivent la première venue du participant au Studio, il est réservé aux personnes non adhérentes, non cumulable avec une autre offre, non remboursable et non convertible en argent." : "";
+$("#rLots").innerHTML = CONFIG.lots.slice().sort((a,b)=>a.chance-b.chance).map(l=>`<tr><td>${l.titre}</td><td>${String(l.chance).replace(".",",")} %</td></tr>`).join("");
+const openRules = e => { e.preventDefault(); $("#rules").hidden = false; };
+$("#rulesBtn").onclick = openRules; $("#rulesBtn2").onclick = openRules;
+$("#rulesX").onclick = () => $("#rules").hidden = true;
+$("#rules").onclick = e => { if(e.target.id === "rules") $("#rules").hidden = true; };
+
+/* ============================ Démarrage ============================== */
+if(!API_ON){ $("#demoTag").hidden = false; $("#resetBtn").hidden = false; }
+const saved = store.get(KEY);
+if(saved && typeof saved.won === "number" && CONFIG.lots[saved.won]){
+  memo.won = saved.won; memo.token = saved.token || null; idle = false; rot = -saved.won*SEG; cv.style.transform = `rotate(${rot}deg)`; drawWheel(saved.won);
+  $("#spinBtn").disabled = true; $("#spinBtn").textContent = "Vous avez déjà joué";
+  if(saved.lead){ memo.lead = saved.lead; playFilm(true); } else openSheet(saved.won);
+}
+
+/* ===================== Ouverture, logo, ambiance ===================== */
+(function(){ const d = $("#dust"); for(let i=0;i<16;i++){ const e = document.createElement("i"), z = 4 + Math.random()*10;
+  e.style.cssText = `left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${.15+Math.random()*.4};--dx:${(Math.random()-.5)*120}px;animation-duration:${14+Math.random()*18}s;animation-delay:${-Math.random()*30}s`; d.appendChild(e); } })();
+(function(){ const w = $("#wheelWrap"), t = $("#tilt");                 // légère inclinaison 3D au doigt
+  w.addEventListener("pointermove", e=>{ if(spinning) return; const r = w.getBoundingClientRect();
+    t.style.transform = `rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg)`; });
+  w.addEventListener("pointerleave", ()=>t.style.transform = ""); })();
+(function(){
+  const ov = $("#intro"), img = $("#iLogoImg"), hl = $("#hLogo"); let hasLogo = false, ended = false;
+  const probe = new Image();
+  probe.onload = ()=>{ hasLogo = true; img.src = hl.src = CONFIG.logo; img.hidden = false; $("#iWm").hidden = true;
+    $("#iSheen").style.setProperty("--lg", `url("${CONFIG.logo}")`); $("#iSheen").hidden = false;
+    $("#hWm").hidden = true; hl.hidden = false; if(!ended) hl.style.visibility = "hidden"; };
+  probe.src = CONFIG.logo;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function end(fast){ if(ended) return; ended = true; document.body.classList.remove("intro");
+    const finish = ()=>{ hl.style.visibility = ""; ov.remove(); };
+    if(fast || !hasLogo){ ov.classList.add("out"); $("#iLogo").style.transition = "opacity .5s"; $("#iLogo").style.opacity = 0; hl.style.visibility = ""; return setTimeout(()=>ov.remove(), 800); }
+    const a = img.getBoundingClientRect(), b = hl.getBoundingClientRect(), s = b.height / a.height;
+    ov.classList.add("out");
+    const an = $("#iLogo").animate([{transform:"none"},{transform:`translate(${(b.left+b.width/2)-(a.left+a.width/2)}px,${(b.top+b.height/2)-(a.top+a.height/2)}px) scale(${s})`}],
+      {duration:850, easing:"cubic-bezier(.7,0,.2,1)", fill:"forwards"});
+    an.onfinish = finish; setTimeout(finish, 1000);
+  }
+  if(memo.won !== null || reduce){ ended = true; document.body.classList.remove("intro"); ov.remove(); return; }
+  // particules : convergent vers l'anneau, orbitent, puis s'échappent
+  const c = $("#ipart"), x = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio||1); let W, H, R;
+  const size = ()=>{ W = innerWidth; H = innerHeight; c.width = W*dpr; c.height = H*dpr; x.setTransform(dpr,0,0,dpr,0,0); R = $(".icore").offsetWidth * .48; }; size();
+  const P = Array.from({length:90}, (_,i)=>({a:Math.random()*6.283, r0:Math.max(W,H)*(.45+Math.random()*.5), z:.6+Math.random()*2.2, v:.004+Math.random()*.012, y:i%3===0}));
+  const t0 = performance.now();
+  (function loop(now){ if(!c.isConnected) return; const t = now - t0; x.clearRect(0,0,W,H);
+    P.forEach(p=>{ p.a += p.v; let r, al = 1;
+      if(t < 1500){ const k = 1 - Math.pow(1 - t/1500, 3); r = p.r0 + (R - p.r0)*k; al = k; }
+      else if(t < 2000) r = R;
+      else { const k = (t-2000)/1100; r = R + k*k*Math.max(W,H)*.6; al = Math.max(0, 1-k); }
+      x.globalAlpha = al * (p.y ? .95 : .55); x.fillStyle = p.y ? "#FFD73A" : "#fff";
+      x.beginPath(); x.arc(W/2 + Math.cos(p.a)*r, H/2 + Math.sin(p.a)*r, p.z, 0, 6.283); x.fill(); });
+    requestAnimationFrame(loop); })(t0);
+  const timer = setTimeout(()=>end(false), 3700);
+  ov.addEventListener("click", ()=>{ clearTimeout(timer); end(false); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Roue Osmose — Espace équipe</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#244365;--y:#FFD73A}
+*{box-sizing:border-box;margin:0}
+body{font-family:Poppins,system-ui,sans-serif;background:linear-gradient(180deg,#2b527a,#132438) fixed;color:#fff;min-height:100vh;padding:22px;line-height:1.45}
+main{max-width:560px;margin:0 auto}
+h1{font:900 22px Montserrat,sans-serif;text-transform:uppercase}h1 b{color:var(--y)}
+h2{font:800 13px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);margin:22px 0 8px}
+input{width:100%;padding:15px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(10,22,38,.5);color:#fff;font:600 18px Poppins,sans-serif;outline:0}
+input:focus{border-color:var(--y)}
+#code{text-transform:uppercase;letter-spacing:.12em;font-family:Montserrat,sans-serif;font-weight:900}
+button{font:900 15px Montserrat,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:16px;border-radius:14px;border:0;background:var(--y);color:#132438;width:100%;margin-top:10px;cursor:pointer}
+button.alt{background:none;border:1.5px solid rgba(255,255,255,.3);color:#fff}
+button[disabled]{opacity:.5}
+.card{background:#fff;color:#132438;border-radius:18px;padding:18px;margin-top:14px}
+.card .st{display:inline-block;padding:5px 12px;border-radius:99px;font:800 12px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ok{background:#d9f5df;color:#0d6b2a}.ko{background:#fde0e0;color:#a11b1b}.done{background:#FFD73A;color:#132438}
+.card h3{font:900 24px/1.05 Montserrat,sans-serif;color:var(--navy);text-transform:uppercase;margin:10px 0 6px}
+.card p{font-size:14px;color:#3b4d61}
+.msg{color:#ffb3b3;font-size:14px;min-height:20px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+td,th{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.14);text-align:right}
+td:first-child,th:first-child{text-align:left}th{font-weight:600;color:rgba(255,255,255,.7)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi div{background:rgba(10,22,38,.5);border-radius:12px;padding:10px 6px;text-align:center;font-size:11px;color:rgba(255,255,255,.75)}
+.kpi b{display:block;font:900 22px Montserrat,sans-serif;color:var(--y)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Roue Osmose · <b>Espace équipe</b></h1>
+
+  <section id="login">
+    <h2>Code équipe</h2>
+    <input id="pin" type="password" autocomplete="off" placeholder="Code équipe">
+    <button id="go">Entrer</button>
+    <div class="msg" id="lmsg"></div>
+  </section>
+
+  <section id="app" hidden>
+    <h2>Vérifier un bon</h2>
+    <input id="code" placeholder="OSM-XXXXXX" autocomplete="off" autocapitalize="characters">
+    <button id="check">Vérifier</button>
+    <div class="msg" id="msg"></div>
+    <div class="card" id="card" hidden>
+      <span class="st" id="st"></span>
+      <h3 id="lot"></h3>
+      <p id="who"></p><p id="meta"></p>
+      <button id="use" hidden>Valider la remise du lot</button>
+      <p id="av" style="margin-top:12px;font-weight:600"></p>
+      <button id="useAv" hidden></button>
+    </div>
+
+    <h2>Tableau de bord</h2>
+    <div class="kpi"><div><b id="k1">–</b>Roues lancées</div><div><b id="k2">–</b>Bons émis</div><div><b id="k3">–</b>Bons utilisés</div><div><b id="k4">–</b>Lettre Osmose</div></div>
+    <p style="font-size:13px;color:rgba(255,255,255,.75);margin-top:8px">Avoirs utilisés : <b id="k5">–</b></p>
+    <h2>Par commerce</h2><table id="tc"></table>
+    <h2>Par lot</h2><table id="tl"></table>
+    <button class="alt" id="refresh">Actualiser</button>
+  </section>
+</main>
+<script>
+// Mêmes valeurs que dans index.html
+const API = { url: "https://fowphkenripqxhcjtydo.supabase.co", key: "sb_publishable_AFKWA1JSMQ6dWidB8u8iLg_813NZY2a" };
+const $ = s => document.querySelector(s); let PIN = "";
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const d = t => t ? new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}) : "";
+async function rpc(fn, args){
+  if(!API.url) throw new Error("L'espace équipe n'est pas encore relié à la base du jeu.");
+  const r = await fetch(API.url.replace(/\/$/,"") + "/rest/v1/rpc/" + fn, { method:"POST",
+    headers:{ "Content-Type":"application/json", apikey:API.key, Authorization:"Bearer " + API.key }, body:JSON.stringify(args) });
+  if(!r.ok){ const e = await r.json().catch(()=>({})); throw new Error(/trop_d_essais/.test(e.message||"") ? "Trop d'essais. Réessayez dans 15 minutes." : "Connexion impossible."); }
+  return r.json();
+}
+async function stats(){
+  const s = await rpc("roue_equipe_stats",{p_pin:PIN});
+  if(s.erreur) return false;
+  $("#k1").textContent = s.tirages; $("#k2").textContent = s.bons; $("#k3").textContent = s.utilises; $("#k4").textContent = s.lettre; $("#k5").textContent = s.avoirs;
+  $("#tc").innerHTML = "<tr><th>Commerce</th><th>Roues</th><th>Bons</th><th>Utilisés</th></tr>" + s.par_commerce.map(c=>`<tr><td>${esc(c.commerce)}</td><td>${c.tirages}</td><td>${c.bons}</td><td>${c.utilises}</td></tr>`).join("");
+  $("#tl").innerHTML = "<tr><th>Lot</th><th>Bons</th><th>Utilisés</th></tr>" + s.par_lot.map(l=>`<tr><td>${esc(l.titre)}</td><td>${l.bons}</td><td>${l.utilises}</td></tr>`).join("");
+  return true;
+}
+$("#go").onclick = async () => { PIN = $("#pin").value.trim(); $("#lmsg").textContent = "";
+  try{ if(await stats()){ $("#login").hidden = true; $("#app").hidden = false; $("#code").focus(); } else $("#lmsg").textContent = "Code équipe incorrect."; }
+  catch(e){ $("#lmsg").textContent = e.message; } };
+async function bon(valider, avoir){
+  $("#msg").textContent = ""; const code = $("#code").value.trim(); if(!code) return;
+  try{
+    const b = await rpc("roue_equipe_bon",{p_pin:PIN, p_code:code, p_valider:valider, p_avoir:!!avoir});
+    if(b.erreur){ $("#card").hidden = true; $("#msg").textContent = b.erreur === "bon_inconnu" ? "Aucun bon ne porte ce code." : "Code équipe incorrect."; return; }
+    const L = { valide:["Bon valable","ok"], vient_d_etre_valide:["Lot remis","done"], deja_utilise:["Déjà utilisé","ko"], expire:["Expiré","ko"] }[b.etat];
+    $("#st").textContent = L[0]; $("#st").className = "st " + L[1];
+    $("#lot").textContent = b.lot; $("#who").textContent = b.prenom + " " + b.nom + (b.objectif ? " · objectif : " + b.objectif : "");
+    $("#meta").textContent = "Gagné le " + d(b.gagne_le) + " (" + b.commerce + ") · " + (b.utilise_le ? "utilisé le " + d(b.utilise_le) : "valable jusqu'au " + d(b.expire_le));
+    $("#use").hidden = b.etat !== "valide"; $("#card").hidden = false;
+    const A = { aucun:"", en_attente:"Avoir de " + b.avoir_montant + " € : disponible dès la remise du lot.", disponible:"Avoir de " + b.avoir_montant + " € disponible jusqu'au " + d(b.avoir_fin) + ".",
+      utilise:"Avoir de " + b.avoir_montant + " € utilisé le " + d(b.avoir_utilise_le) + ".", expire:"Avoir de " + b.avoir_montant + " € expiré depuis le " + d(b.avoir_fin) + "." };
+    $("#av").textContent = A[b.avoir_etat] || ""; $("#useAv").hidden = b.avoir_etat !== "disponible"; $("#useAv").textContent = "Utiliser l'avoir de " + b.avoir_montant + " €";
+    if(valider || avoir) stats();
+  }catch(e){ $("#msg").textContent = e.message; }
+}
+$("#check").onclick = () => bon(false); $("#use").onclick = () => bon(true); $("#useAv").onclick = () => bon(false, true); $("#refresh").onclick = () => stats();
+$("#code").addEventListener("keydown", e => { if(e.key === "Enter") bon(false); });
+$("#pin").addEventListener("keydown", e => { if(e.key === "Enter") $("#go").click(); });
+</script>
+</body>
+</html>
