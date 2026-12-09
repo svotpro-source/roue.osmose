@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600;700;800;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+.rel{display:block;margin-top:4px;color:#5b6b80;font-size:.94em}
 :root{--navy:#244365;--navy-d:#132438;--yellow:#FFD73A;--bg:#F4F7FB;--ink:#132438;--mute:#5A6B8C;--line:#DCE4F0;--fd:'Montserrat',system-ui,sans-serif;--fb:'Poppins',system-ui,sans-serif}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--fb)}
@@ -59,6 +60,7 @@ function noteHtml(t){
   let h='',open='';const close=()=>{if(open){h+=`</${open}>`;open=''}};
   for(const raw of t.split('\n')){const x=raw.trim();
     if(!x||/^(Téléphone|Indice de préparation)/.test(x)){close();continue}
+    if(/^→/.test(x)&&open&&h.endsWith('</li>')){h=h.slice(0,-5)+`<br><span class="rel">${esc(x.replace(/^→\s*/,''))}</span></li>`;continue}
     const m=x.match(/^([A-ZÀ-ÖØ-Ý][A-ZÀ-ÖØ-Ý0-9’'\- ]{2,}[^:]*?)\s*:\s*(.*)$/);
     if(m&&m[1].replace(/\(.*\)/,'').trim()===m[1].replace(/\(.*\)/,'').trim().toUpperCase()){close();h+=`<h3>${esc(m[1])}</h3>`;if(m[2])h+=`<p>${esc(m[2])}</p>`;continue}
     const li=x.match(/^(- |\d+\. )(.*)$/);
