@@ -181,6 +181,24 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 .ok{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,215,58,.1);border:1px solid rgba(255,215,58,.35);font-size:14px}
 .ok.show{display:block;animation:rise .6s var(--ez)}
 </style>
+<style>
+.meas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:560px){.meas{grid-template-columns:minmax(0,1fr)}}
+.m{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.m>span:first-child{font:800 15px Montserrat,sans-serif}
+.m small{color:var(--mut);font-size:12.5px;line-height:1.4}
+.m .u{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.m input{width:110px;font:900 30px Montserrat,sans-serif;color:var(--y);background:transparent;border:0;border-bottom:2px solid rgba(255,215,58,.45);padding:2px 0;-moz-appearance:textfield}
+.m input::-webkit-outer-spin-button,.m input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.m input:focus{outline:0;border-bottom-color:var(--y)}
+.m em{font-style:normal;color:var(--mut)}
+.mres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.mres div{text-align:center;padding:14px 8px;border-radius:16px;background:rgba(255,215,58,.08);border:1px solid rgba(255,215,58,.3)}
+.mres b{display:block;font:900 clamp(26px,7vw,34px)/1.1 Montserrat,sans-serif;color:var(--y)}
+.mres span{font-size:13px;color:#dfe8f2}
+.why2{display:block;margin-top:5px;font-size:13px;line-height:1.45;color:var(--mut)}
+.why2 b{color:rgba(255,215,58,.85);font-weight:600}
+</style>
   <section class="view on" id="v-depart">
     <div class="card">
       <div class="gauge">
@@ -200,6 +218,14 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
       <input type="date" id="debut">
       <label class="f" for="pourquoi">Pourquoi je démarre, en une phrase</label>
       <textarea id="pourquoi" placeholder="Par exemple : retrouver de l'énergie pour profiter de mes enfants le soir"></textarea>
+    </div>
+    <div class="card">
+      <h2>Mes 2 <b>mesures</b> de départ</h2>
+      <p class="muted">Ce sont elles qui montreront vos résultats au 21e jour, bien mieux que la balance.</p>
+      <div class="meas">
+        <label class="m"><span>Tour de taille</span><small>Au niveau du nombril, le matin à jeun, sans serrer le mètre</small><span class="u"><input type="number" inputmode="decimal" id="t0" min="40" max="200" step="0.5" placeholder="—"><em>cm</em></span></label>
+        <label class="m"><span>Levers de chaise en 30 s</span><small>Bras croisés, s'asseoir et se relever complètement, le plus de fois possible</small><span class="u"><input type="number" inputmode="numeric" id="c0" min="0" max="60" step="1" placeholder="—"><em>fois</em></span></label>
+      </div>
     </div>
     <div class="card">
       <h2>Mon point de <b>départ</b></h2>
@@ -323,6 +349,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
     <div class="card">
       <h2>Mon bilan du <b>21e jour</b></h2>
       <p class="muted">Refaites les mêmes échelles, honnêtement, comme au premier jour.</p>
+      <div class="meas" style="margin:14px 0 6px">
+        <label class="m"><span>Tour de taille</span><small>Même méthode qu'au jour 1</small><span class="u"><input type="number" inputmode="decimal" id="t1" min="40" max="200" step="0.5" placeholder="—"><em>cm</em></span></label>
+        <label class="m"><span>Levers de chaise en 30 s</span><small>Même méthode qu'au jour 1</small><span class="u"><input type="number" inputmode="numeric" id="c1" min="0" max="60" step="1" placeholder="—"><em>fois</em></span></label>
+      </div>
       <div id="sc-fin"></div>
       <div class="row"><button class="btn" id="okFin">Je découvre mon évolution</button></div>
     </div>
@@ -333,6 +363,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
         <div><div class="ring"><svg viewBox="0 0 160 160"><circle class="tk" cx="80" cy="80" r="70"/><circle class="vl" id="ringB" cx="80" cy="80" r="70"/></svg><div class="c"><b id="numB">0</b><span>SUR 100</span></div></div><div class="lab">JOUR 21</div></div>
       </div>
       <div class="delta" id="delta"></div>
+      <div class="mres" id="mres"></div>
       <div class="pills3" id="pilRes"></div>
       <div class="cmp" id="cmp"></div>
       <div id="why"></div>
@@ -371,27 +402,28 @@ const ECH=[
  {id:'stress',p:'Mental',q:"Je gère mon stress",a:'Il me déborde',z:'Je le gère bien'},
  {id:'corps',p:'Mental',q:"Je me sens bien dans mon corps",a:'Pas du tout',z:'Tout à fait'}];
 const J=[
- [['Mental',"Écrire en une phrase pourquoi vous démarrez et noter votre point de départ"]],
- [['Assiette',"Un grand verre d'eau au réveil, avant le café"]],
- [['Mouvement',"10 minutes de marche après un repas"]],
- [['Mental',"3 respirations lentes avant chaque repas : 4 secondes à l'inspiration, 6 à l'expiration"]],
- [['Assiette',"Une portion de légumes en plus au déjeuner"]],
- [['Mouvement',"5 minutes de mobilité au réveil : épaules, hanches, dos"]],
- [['Mental',"Écrans éteints 30 minutes avant de dormir, et une victoire de la semaine notée"]],
- [['Assiette',"Une source de protéines au petit-déjeuner : œufs, yaourt nature, fromage blanc"],['Mouvement',"10 fois s'asseoir et se relever d'une chaise, matin et soir"]],
- [['Assiette',"Une gourde d'1,5 L posée en vue, à finir dans la journée"],['Mental',"3 choses positives de la journée, notées le soir"]],
- [['Assiette',"L'assiette Osmose au dîner : moitié légumes, un quart protéines, un quart féculents"],['Mouvement',"20 minutes de marche active"]],
- [['Mouvement',"Gainage : 3 fois 20 secondes, sur les genoux si besoin"],['Mental',"Une pause de 5 minutes sans écran en milieu de journée"]],
- [['Assiette',"Une boisson sucrée ou alcoolisée remplacée par de l'eau pétillante ou une infusion"],['Mental',"Une heure de coucher fixe"]],
- [['Assiette',"Un repas pris assis, sans écran, en 20 minutes"],['Mouvement',"Les escaliers plutôt que l'ascenseur, ou un arrêt plus tôt"]],
- [['Assiette',"Deux repas de la semaine préparés à l'avance"],['Mental',"Relire votre « pourquoi » et noter ce qui a déjà changé"]],
- [['Assiette',"Un fruit entier à la place d'un grignotage sucré"],['Mouvement',"Circuit de 8 minutes : chaise, pompes contre un mur, montées de genoux"],['Mental',"5 minutes de respiration calme, assis"]],
- [['Assiette',"Des légumineuses dans un repas : lentilles, pois chiches, haricots"],['Mouvement',"30 minutes de marche"],['Mental',"Écrire ce qui vous a arrêté par le passé, et ce qui sera différent cette fois"]],
- [['Assiette',"Une collation avec protéines si la faim arrive l'après-midi"],['Mouvement',"5 minutes pour le dos : chat-vache, posture de l'enfant, rotations allongé"],['Mental',"Dire votre objectif à un proche"]],
- [['Assiette',"L'assiette Osmose aux deux repas principaux"],['Mouvement',"Circuit de 10 minutes"],['Mental',"Une soirée sans écran la dernière heure"]],
- [['Assiette',"Un repas maison simple, cuisiné vous-même"],['Mouvement',"20 minutes d'une activité plaisir : danse, vélo, piscine"],['Mental',"3 victoires de ces 19 jours, notées"]],
- [['Assiette',"1,5 L d'eau et aucune boisson sucrée"],['Mouvement',"Circuit de 12 minutes"],['Mental',"2 minutes à vous imaginer dans 6 mois, objectif atteint"]],
- [['Assiette',"Un repas de fête savouré sans culpabilité, lentement"],['Mouvement',"30 minutes de marche en extérieur"],['Mental',"Refaire les échelles du bilan et réserver votre bilan forme"]]];
+ [['Mental',"Prendre vos 2 mesures de départ dans l'onglet Départ : tour de taille au niveau du nombril, le matin à jeun, et nombre de levers de chaise en 30 secondes. Puis remplir vos 9 échelles.","Ce qui se mesure progresse : ces deux chiffres montreront vos résultats au 21e jour, bien mieux que la balance."]],
+ [['Assiette',"300 à 400 ml d'eau dans les 15 minutes qui suivent le lever, avant le café. Puis 1 verre de 250 ml à chaque repas.","Après une nuit sans boire, le corps est légèrement déshydraté : réhydrater d'abord relance l'énergie et réduit les fausses faims."]],
+ [['Mouvement',"10 minutes de marche dans les 30 minutes qui suivent votre repas le plus copieux.","Les muscles des jambes captent le sucre du repas : le pic de glycémie, et le coup de fatigue qui suit, sont nettement plus faibles."]],
+ [['Assiette',"25 à 30 g de protéines au petit-déjeuner : 3 œufs, ou 200 g de fromage blanc ou de skyr, ou 2 œufs et 1 tranche de jambon.","Un petit-déjeuner protéiné tient jusqu'au déjeuner et limite les envies de sucre de la fin de matinée."]],
+ [['Mental',"10 minutes de lumière du jour dehors dans l'heure qui suit votre lever, sans lunettes de soleil, même par temps gris.","La lumière du matin cale l'horloge interne : endormissement plus facile le soir et énergie plus stable dans la journée."]],
+ [['Mouvement',"Noter votre nombre de pas d'aujourd'hui (téléphone ou montre). C'est votre base : la suite du challenge l'augmente pas à pas.","Les pas du quotidien pèsent souvent plus dans la dépense d'énergie que le sport lui-même. Partir de votre base rend l'objectif réaliste."]],
+ [['Mental',"Heure de coucher fixe à 30 minutes près, écrans éteints 45 minutes avant. Viser 7 à 8 heures de sommeil.","Une nuit courte augmente la faim du lendemain et l'attirance pour le sucré. Le sommeil est le premier levier du métabolisme."]],
+ [['Assiette',"Au déjeuner et au dîner, manger dans cet ordre : légumes d'abord, protéines ensuite, féculents en dernier.","Commencer par les fibres ralentit l'absorption des sucres du repas : moins de pic, moins de stockage, plus de satiété."],['Mouvement',"3 séries de 10 levers de chaise, le matin et le soir, sans vous aider des mains si possible.","Les cuisses sont les plus gros muscles du corps : les faire travailler chaque jour améliore l'utilisation du sucre."]],
+ [['Assiette',"Une portion de protéines à chacun des 3 repas : la taille de votre paume (100 à 150 g de viande ou de poisson), ou 3 œufs, ou 150 g de lentilles cuites.","Répartir les protéines sur la journée protège les muscles, qui sont le moteur du métabolisme, et calme la faim."],['Mental',"Respiration 4-6 pendant 5 minutes : inspirer 4 secondes par le nez, expirer 6 secondes. Avant le déjeuner ou en rentrant du travail.","Une expiration plus longue que l'inspiration active le système nerveux du calme et fait redescendre le stress."]],
+ [['Assiette',"Au moins 2 poignées de légumes (environ 200 g) au déjeuner et au dîner, crus ou cuits.","Les fibres nourrissent la flore intestinale, rassasient pour peu de calories et régulent la glycémie."],['Mouvement',"Marcher 1 500 pas de plus que votre base du jour 6.","Une hausse progressive des pas augmente la dépense quotidienne sans fatigue ni douleur."]],
+ [['Mouvement',"Gainage : planche 3 fois 20 à 30 secondes (sur les genoux si besoin) et pont fessier 3 fois 12.","Un tronc solide soulage le dos et rend tous les autres mouvements plus faciles et plus sûrs."],['Mental',"Dernier café, thé ou soda caféiné avant 14 h.","La caféine reste active 5 à 6 heures : la couper tôt améliore la profondeur du sommeil."]],
+ [['Assiette',"Zéro boisson sucrée et zéro alcool aujourd'hui, jus de fruits compris. À la place : eau pétillante citronnée ou infusion.","Le sucre liquide ne rassasie pas et fait monter la glycémie très vite ; l'alcool met en pause la combustion des graisses."],['Mental',"Finir votre dîner au moins 2 h 30 avant de vous coucher.","Un estomac au repos à l'endormissement donne un sommeil plus réparateur et une meilleure récupération."]],
+ [['Assiette',"Ajouter des fibres : 1 cuillère à soupe de graines de chia ou de lin moulu, ou une portion de légumineuses (lentilles, pois chiches) dans un repas.","Ces fibres ralentissent la digestion et prolongent la satiété plusieurs heures."],['Mouvement',"Séance de renforcement de 15 minutes : 3 tours de 10 levers de chaise, 10 pompes contre un mur et 8 fentes par jambe.","Le renforcement entretient et développe la masse musculaire, qui consomme de l'énergie même au repos."]],
+ [['Assiette',"Préparer à l'avance 3 bases de repas pour la semaine : une protéine cuite et des légumes cuits, en boîtes.","Quand le repas équilibré est déjà prêt, on ne craque plus sur le grignotage ou la commande de dernière minute."],['Mental',"Mesure de mi-parcours : tour de taille au nombril, à jeun, et une note de 1 à 10 pour votre énergie et votre sommeil.","Voir les premiers centimètres ou les premiers points gagnés donne l'élan pour la dernière phase."]],
+ [['Assiette',"Si la faim arrive entre 16 h et 18 h : une collation protéinée, par exemple 1 skyr et 1 fruit, ou une poignée d'amandes (20 à 30 g).","Une collation prévue évite d'arriver affamé au dîner et supprime le grignotage du soir."],['Mouvement',"10 minutes de marche après le déjeuner et 10 minutes après le dîner.","Deux marches digestives par jour lissent la glycémie sur toute la journée."],['Mental',"Écrire vos 3 victoires de la semaine.","Remarquer ses progrès renforce l'envie de continuer, bien plus que de pointer ce qui manque."]],
+ [['Assiette',"Boire 30 ml d'eau par kilo de poids sur la journée (environ 2,1 L pour 70 kg). Repère : des urines jaune pâle.","Une bonne hydratation soutient l'énergie, la digestion et la performance pendant l'effort."],['Mouvement',"Renforcement 20 minutes : le circuit du jour 13 plus 3 séries de 12 tirages avec un élastique ou deux bouteilles d'eau.","Ajouter le haut du dos équilibre la posture et sollicite davantage de muscles."],['Mental',"Chambre fraîche (18 à 19 °C) et dans le noir, coucher à votre heure fixe.","Le corps a besoin de baisser sa température pour s'endormir profondément."]],
+ [['Assiette',"Au dîner, une portion de féculents de la taille de votre poing fermé (environ 150 g cuits), complets de préférence.","Des féculents mesurés le soir apportent l'énergie utile sans excès à stocker pendant la nuit."],['Mouvement',"Marche fractionnée : 5 fois (1 minute rapide, 2 minutes tranquilles).","Alterner les allures fait travailler le cœur et augmente la dépense sans courir."],['Mental',"5 minutes de respiration 4-6 au coucher.","Une respiration lente avant de dormir prépare un endormissement plus rapide."]],
+ [['Assiette',"Petit-déjeuner salé et protéiné : 3 œufs, ou 200 g de fromage blanc, avec du pain complet. Pas de viennoiserie.","Démarrer sans pic de sucre stabilise l'énergie et l'appétit pour toute la journée."],['Mouvement',"Marcher 3 000 pas de plus que votre base du jour 6.","Vous doublez le gain de pas de la phase 2 : la dépense quotidienne monte encore."],['Mental',"Dire votre objectif à un proche et lui demander de vous relancer dans une semaine.","Annoncer son objectif à quelqu'un augmente nettement les chances de s'y tenir."]],
+ [['Assiette',"Assiette Osmose aux 2 repas : la moitié en légumes, un quart en protéines, un quart en féculents, plus 1 cuillère à soupe d'huile d'olive ou de colza.","Ce repère visuel réunit tout ce que vous avez appris, sans peser ni compter."],['Mouvement',"Le circuit du jour 16, en ajoutant 2 répétitions à chaque exercice.","Augmenter un peu la difficulté oblige les muscles à progresser : c'est ce qui crée le résultat."],['Mental',"Une pause de 10 minutes sans écran, dehors si possible.","Couper les sollicitations fait baisser le stress, qui pousse à grignoter."]],
+ [['Assiette',"Un repas plaisir assumé : servi dans une assiette, mangé assis, en 20 minutes au moins.","Le plaisir fait partie d'une alimentation durable : manger lentement permet de sentir la satiété arriver."],['Mouvement',"30 à 40 minutes de marche active : un peu essoufflé, mais capable de parler.","À cette allure, le corps puise davantage dans les graisses pour produire l'énergie."],['Mental',"Écrire en 3 lignes « qui je deviens » : ce que vous faites désormais naturellement.","Se voir comme quelqu'un qui prend soin de soi ancre les habitudes bien au-delà des 21 jours."]],
+ [['Assiette',"Choisir et noter vos 3 habitudes assiette préférées, à garder pendant les 30 prochains jours.","Garder un petit nombre d'habitudes choisies est ce qui fait durer les résultats."],['Mouvement',"Refaire le test : nombre de levers de chaise en 30 secondes, et le noter dans l'onglet Bilan.","Comparer ce chiffre à celui du jour 1 montre concrètement les progrès de vos jambes."],['Mental',"Reprendre votre tour de taille, à jeun, refaire vos échelles dans l'onglet Bilan et réserver votre bilan forme.","Au bilan forme, nous mesurons votre composition corporelle et construisons la suite avec vous."]]];
+
 const PIL=['Assiette','Mouvement','Mental'];
 const PHASES=[['Éveil','1 action par jour',0],['Ancrage','2 actions par jour',7],['Élan','3 actions par jour',14]];
 const KEY='osmose-vitalite21-v1';
@@ -400,7 +432,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let S={vue:'depart',prenom:'',debut:today(),pourquoi:'',dep:{},fin:{},done:{},depOk:false,finOk:false};
+let S={m:{},vue:'depart',prenom:'',debut:today(),pourquoi:'',dep:{},fin:{},done:{},depOk:false,finOk:false};
 const TOTAL=J.reduce((a,d)=>a+d.length,0);
 const dayOk=i=>J[i].every((_,k)=>S.done[`d${i}-${k}`]);
 const okCount=()=>J.reduce((a,_,i)=>a+(dayOk(i)?1:0),0);
@@ -432,7 +464,7 @@ function renderJours(){
     const ph=PHASES.find(p=>p[2]===i);
     const lock=n>=0&&i>n;
     let c=0;
-    const rows=acts.map((a,k)=>{const id=`d${i}-${k}`,on=!!S.done[id];if(on){dn++;c++}return `<label class="act" for="${id}"><input type="checkbox" id="${id}" data-d="${id}" ${on?'checked':''} ${(n<0||i>n)?'disabled':''}><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span><span class="t"><span class="tag">${a[0].toUpperCase()}</span>${esc(a[1])}</span></label>`}).join('');
+    const rows=acts.map((a,k)=>{const id=`d${i}-${k}`,on=!!S.done[id];if(on){dn++;c++}return `<label class="act" for="${id}"><input type="checkbox" id="${id}" data-d="${id}" ${on?'checked':''} ${(n<0||i>n)?'disabled':''}><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span><span class="t"><span class="tag">${a[0].toUpperCase()}</span>${esc(a[1])}${a[2]?`<span class="why2"><b>Pourquoi :</b> ${esc(a[2])}</span>`:''}</span></label>`}).join('');
     return (ph?`<div class="ph"><b>${ph[0]}</b><span>Jours ${ph[2]+1} à ${ph[2]+7} · ${ph[1]}</span></div>`:'')+`<article class="dcard${i===cur&&live?' now':''}${lock?' lock':''}${c===acts.length?' full':''}" id="jour-${i+1}"><header><b>Jour ${i+1}</b><span>${i===cur&&live?"AUJOURD'HUI":lock?'À VENIR':c===acts.length?'VALIDÉ':''}</span></header>${rows}</article>`}).join('');
   $('jList').innerHTML=html;
   progress(dn);
@@ -457,8 +489,13 @@ function renderBilan(){
   const a=score(S.dep),b=score(S.fin),d=b.total-a.total;
   $('resTitle').innerHTML=`${S.prenom?esc(S.prenom)+', v':'V'}otre <b>évolution</b>`;
   $('numA').textContent=0;$('numB').textContent=0;ring('ringA',0);ring('ringB',0);
-  $('delta').innerHTML=d>0?`<b>+${d}</b><span>points de vitalité en 21 jours</span>`:`<span>Chaque parcours est différent : le bilan forme permet de comprendre ce qui a bougé.</span>`;
+
   pills('pilRes',b,a);
+  const num=v=>v===''||v==null?null:parseFloat(String(v).replace(',','.')),m=S.m||{},t0=num(m.t0),t1=num(m.t1),c0=num(m.c0),c1=num(m.c1),out=[];
+  if(t0!=null&&t1!=null){const dt=Math.round((t1-t0)*10)/10;out.push(`<div><b>${dt>0?'+':''}${String(dt).replace('.',',')} cm</b><span>tour de taille (${String(t0).replace('.',',')} → ${String(t1).replace('.',',')})</span></div>`)}
+  if(c0!=null&&c1!=null){const dc=c1-c0;out.push(`<div><b>${dc>0?'+':''}${dc}</b><span>levers de chaise en 30 s (${c0} → ${c1})</span></div>`)}
+  $('mres').innerHTML=out.join('');
+  $('delta').innerHTML=d>0?`<b>+${d}</b><span>points de vitalité en 21 jours</span>`:out.length?`<span>Vos mesures montrent le chemin parcouru. Le bilan forme permet d'aller plus loin.</span>`:`<span>Chaque parcours est différent : le bilan forme permet de comprendre ce qui a bougé.</span>`;
   $('cmp').innerHTML=(S.depOk?'':'<p class="muted">Votre point de départ n\'a pas été enregistré : il est compté à 5 par défaut.</p>')+ECH.map(e=>{const s=S.dep[e.id]??5,f=S.fin[e.id]??5,g=f-s;return `<div class="l"><span>${e.q}</span><em>${s} → <b>${f}</b>${g>0?` <span class="gain">+${g}</span>`:''}</em></div><div class="b"><i class="s" data-w="${s*10}"></i><i class="e" data-w="${f*10}"></i></div>`}).join('');
   $('why').innerHTML=S.pourquoi?`<div class="why"><span class="muted">Votre « pourquoi » du premier jour</span><br>« ${esc(S.pourquoi)} »</div>`:'';
   setTimeout(()=>{ring('ringA',a.total);count($('numA'),a.total)},150);
@@ -480,7 +517,7 @@ function show2(v,first){
   if(!first)window.scrollTo({top:Math.min(scrollY,$('v-'+v).offsetTop-90),behavior:'auto'});
   save();
 }
-function resume(){const a=score(S.dep),b=score(S.fin);return `Challenge Vitalité 21 · Osmose Studio\n${S.prenom||'Participant'} · démarrage le ${S.debut}\nPourquoi : ${S.pourquoi||'-'}\nVitalité : ${a.total} → ${b.total} /100\n`+PIL.map(p=>`${p} : ${a[p]} → ${b[p]}`).join('\n')+'\n\n'+ECH.map(e=>`${e.q} : ${S.dep[e.id]??5} → ${S.fin[e.id]??5}`).join('\n')}
+function resume(){const a=score(S.dep),b=score(S.fin);return `Challenge Vitalité 21 · Osmose Studio\n${S.prenom||'Participant'} · démarrage le ${S.debut}\nPourquoi : ${S.pourquoi||'-'}\nVitalité : ${a.total} → ${b.total} /100\nTour de taille : ${(S.m||{}).t0||'-'} → ${(S.m||{}).t1||'-'} cm\nLevers de chaise en 30 s : ${(S.m||{}).c0||'-'} → ${(S.m||{}).c1||'-'}\n`+PIL.map(p=>`${p} : ${a[p]} → ${b[p]}`).join('\n')+'\n\n'+ECH.map(e=>`${e.q} : ${S.dep[e.id]??5} → ${S.fin[e.id]??5}`).join('\n')}
 
 function dust(){if(RM)return;const box=$('dust');let h='';for(let i=0;i<16;i++){const s=2+Math.random()*4;h+=`<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${(14+Math.random()*16).toFixed(1)}s;animation-delay:-${(Math.random()*20).toFixed(1)}s;opacity:${(.3+Math.random()*.5).toFixed(2)}"></i>`}box.innerHTML=h}
 const TABS={depart:['MON POINT DE DÉPART','Jour 1 · Je me situe'],jours:['MES 21 JOURS','Une, deux, puis trois actions par jour'],bilan:['MON BILAN','Jour 21 · Je mesure le chemin parcouru']};
@@ -527,7 +564,7 @@ function start(d){
   if(d&&d.vue)S=Object.assign(S,d);
   const logo=document.querySelector('.ilogo img').src;document.querySelector('.isheen').style.setProperty('--lg',`url("${logo}")`);
   dust();intro();
-  $('prenom').value=S.prenom;$('debut').value=S.debut;$('pourquoi').value=S.pourquoi;
+  S.m=S.m||{};['t0','c0','t1','c1'].forEach(k=>$(k).value=S.m[k]??'');$('prenom').value=S.prenom;$('debut').value=S.debut;$('pourquoi').value=S.pourquoi;
   scales('sc-dep','dep');setTimeout(liveDep,RM?0:900);
   if(S.depOk)$('msgDep').classList.add('show');
   renderHead();show(S.vue||'depart',true);
@@ -537,6 +574,7 @@ function start(d){
     if(t.id==='prenom'){S.prenom=t.value;renderHead()}
     if(t.id==='debut'){S.debut=t.value;renderHead()}
     if(t.id==='pourquoi')S.pourquoi=t.value;
+    if(/^[tc][01]$/.test(t.id)){S.m=S.m||{};S.m[t.id]=t.value}
     save()});
   document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.d)return;S.done[t.dataset.d]=t.checked;save();
     const card=t.closest('.dcard'),all=[...card.querySelectorAll('input')],full=all.every(x=>x.checked);
