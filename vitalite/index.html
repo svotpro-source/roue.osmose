@@ -546,7 +546,7 @@ const TOTAL=J.reduce((a,d)=>a+d.length,0);
 const dayOk=i=>J[i].every((_,k)=>S.done[`d${i}-${k}`]);
 const okCount=()=>J.reduce((a,_,i)=>a+(dayOk(i)?1:0),0);
 const unlocked=()=>okCount()===21;
-function lockUI(){const u=unlocked();$('tabLock').hidden=u;$('bilanLock').hidden=u;$('bilanOpen').hidden=!u;if(!u){const n=okCount();$('lockNum').textContent=`${n} / 21`;$('dots').innerHTML=J.map((_,i)=>`<i class="${dayOk(i)?'ok':''}" style="animation-delay:${i*35}ms">${i+1}</i>`).join('')}}
+function lockUI(){const u=unlocked();$('tabLock').toggleAttribute('hidden',u);$('bilanLock').hidden=u;$('bilanOpen').hidden=!u;if(!u){const n=okCount();$('lockNum').textContent=`${n} / 21`;$('dots').innerHTML=J.map((_,i)=>`<i class="${dayOk(i)?'ok':''}" style="animation-delay:${i*35}ms">${i+1}</i>`).join('')}}
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)}
 function score(o){const r={},t=[];PIL.forEach(p=>{const v=ECH.filter(e=>e.p===p).map(e=>o[e.id]??5);r[p]=Math.round(v.reduce((a,b)=>a+b,0)/v.length*10);t.push(...v)});r.total=Math.round(t.reduce((a,b)=>a+b,0)/t.length*10);return r}
@@ -712,7 +712,7 @@ function start(d){
   document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.d)return;S.done[t.dataset.d]=t.checked;save();
     const card=t.closest('.dcard'),all=[...card.querySelectorAll('input')],full=all.every(x=>x.checked);
     card.classList.toggle('full',full);const lab=card.querySelector('header span');if(full){lab.textContent='VALIDÉ';burst(t.nextElementSibling)}else if(lab.textContent==='VALIDÉ')lab.textContent='';
-    const was=$('tabLock').hidden;progress();lockUI();if(!was&&unlocked()){opening('BILAN DÉBLOQUÉ','Bravo : vos 21 jours sont validés',true,()=>show2('bilan'))}});
+    const was=$('tabLock').hasAttribute('hidden');progress();lockUI();if(!was&&unlocked()){opening('BILAN DÉBLOQUÉ','Bravo : vos 21 jours sont validés',true,()=>show2('bilan'))}});
   $('goDays').addEventListener('click',()=>show('jours'));
   $('okDep').addEventListener('click',()=>{ECH.forEach(e=>S.dep[e.id]=S.dep[e.id]??5);S.depOk=true;save();const m=$('msgDep');m.classList.remove('show');void m.offsetWidth;m.classList.add('show');burst($('okDep'))});
   $('okFin').addEventListener('click',()=>{ECH.forEach(e=>S.fin[e.id]=S.fin[e.id]??5);S.finOk=true;save();renderBilan();setTimeout(()=>$('res').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}),60)});
